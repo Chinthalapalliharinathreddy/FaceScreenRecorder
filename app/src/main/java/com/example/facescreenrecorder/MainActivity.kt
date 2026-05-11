@@ -1,7 +1,12 @@
 package com.example.facescreenrecorder
 
+import android.content.ContentValues
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
@@ -21,11 +26,37 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
         super.onCreate(savedInstanceState)
 
         hbRecorder = HBRecorder(this, this)
-        mediaProjectionManager =
-            getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        
+        // This setup ensures the video is saved to the PUBLIC Gallery
+        setupPublicGalleryOutput()
+
+        mediaProjectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
 
         setContent {
             AppNavigation(hbRecorder, mediaProjectionManager, isRecording)
+        }
+    }
+
+    private fun setupPublicGalleryOutput() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = contentResolver
+            val contentValues = ContentValues().apply {
+                put(MediaStore.Video.Media.DISPLAY_NAME, "FaceRecord_${System.currentTimeMillis()}.mp4")
+                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/FaceRecorder")
+            }
+            
+            val uri: Uri? = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, contentValues)
+            
+            if (uri != null) {
+                hbRecorder.setOutputUri(uri)
+            }
+        } else {
+
+            val path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES).absolutePath + "/FaceRecorder"
+            val folder = java.io.File(path)
+            if (!folder.exists()) folder.mkdirs()
+            hbRecorder.setOutputPath(path)
         }
     }
 
@@ -35,8 +66,8 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
 
     override fun HBRecorderOnComplete() {
         isRecording = false
+        setupPublicGalleryOutput()
     }
-
 
     override fun HBRecorderOnError(errorCode: Int, reason: String?) {
         isRecording = false
@@ -44,6 +75,4 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
 
     override fun HBRecorderOnPause() {}
     override fun HBRecorderOnResume() {}
-
-
 }

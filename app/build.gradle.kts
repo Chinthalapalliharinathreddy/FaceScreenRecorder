@@ -32,6 +32,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -45,13 +46,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
 
-    // CameraX
+
+
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
 
-    // ML Kit Face Detection
+
     implementation(libs.mlkit.face.detection)
     implementation(libs.androidx.lifecycle.service)
 
@@ -68,7 +70,5 @@ dependencies {
     implementation("androidx.camera:camera-view:1.3.0")
     implementation("com.google.mlkit:face-detection:16.1.5")
     implementation("com.github.HBiSoft:HBRecorder:3.0.9")
+    implementation("androidx.compose.material:material-icons-extended")
 }
-
-
-

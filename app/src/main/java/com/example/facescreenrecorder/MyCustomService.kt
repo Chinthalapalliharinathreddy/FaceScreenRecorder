@@ -15,27 +15,44 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 
-
 class MyCustomService : LifecycleService() {
     private lateinit var wm: WindowManager
     private var root: PreviewView? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        
+        val channelId = "cam_preview"
         if (Build.VERSION.SDK_INT >= 26) {
-            val chan = NotificationChannel("cam", "Camera", NotificationManager.IMPORTANCE_LOW)
+            // Using IMPORTANCE_DEFAULT to avoid rendering issues on some OEM skins (Opus/ColorOS)
+            val chan = NotificationChannel(channelId, "Camera Preview", NotificationManager.IMPORTANCE_DEFAULT)
             getSystemService(NotificationManager::class.java).createNotificationChannel(chan)
         }
 
-        val note = NotificationCompat.Builder(this, "cam")
+        // Providing a PendingIntent often prevents SystemUI crashes on custom Android skins
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java),
+            if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
+
+        val note = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setContentTitle("Face Cam Active")
-            .setContentText("Camera preview is running...")
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentText("Camera preview is running in background")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setContentIntent(pendingIntent)
+            .setGroup("face_recorder_group")
+            .setOngoing(true)
             .build()
 
-        if (Build.VERSION.SDK_INT >= 34) startForeground(2, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
-        else startForeground(2, note)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(2, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+        } else {
+            startForeground(2, note)
+        }
 
         if (root == null) {
             wm = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -57,20 +74,21 @@ class MyCustomService : LifecycleService() {
                 val pre = Preview.Builder().build().also {
                     it.setSurfaceProvider(root!!.surfaceProvider)
                 }
-                try { provider.unbindAll(); provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, pre)
+                try { 
+                    provider.unbindAll()
+                    provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, pre)
                 }
                 catch (e: Exception) {
                     e.printStackTrace()
                 }
-            }, ContextCompat.getMainExecutor(this))
+             }, ContextCompat.getMainExecutor(this))
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
         root?.let { wm.removeView(it) }
+        //warningView?.let{wm.removeView(it)}
         super.onDestroy()
     }
 }
-
-
