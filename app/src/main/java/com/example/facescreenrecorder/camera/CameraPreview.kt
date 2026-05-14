@@ -86,7 +86,3 @@ fun CameraPreview(onFaceDetected: (String) -> Unit) {
         }
     )
 }
-
-
-
-

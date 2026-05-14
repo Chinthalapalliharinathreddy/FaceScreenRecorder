@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.facescreenrecorder.R
-
 import androidx.compose.ui.tooling.preview.Preview
 
 enum class ScreenState {
@@ -123,5 +122,7 @@ fun VideoPlayerWithButtons(modifier: Modifier = Modifier) {
         }
     }
 }
+
+
 
 

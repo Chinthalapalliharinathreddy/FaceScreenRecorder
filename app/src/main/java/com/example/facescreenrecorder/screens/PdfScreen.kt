@@ -1,6 +1,6 @@
+
 package com.example.facescreenrecorder.screens
 
-import android.webkit.WebView
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -11,13 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-
-
-import androidx.compose.ui.tooling.preview.Preview
-
+import com.github.barteksc.pdfviewer.PDFView
 
 @Composable
-fun Pdf (
+fun Pdf(
     onWrongClick: () -> Unit
 ) {
     Box(
@@ -27,9 +24,12 @@ fun Pdf (
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    loadUrl("file:///android_res/raw/sample.pdf")
+                PDFView(context, null).apply {
+                    fromAsset("companyatte.pdf")
+                        .enableSwipe(true)
+                        .swipeHorizontal(false)
+                        .enableDoubletap(true)
+                        .load()
                 }
             }
         )
@@ -46,10 +46,4 @@ fun Pdf (
             )
         }
     }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun PdfPreview() {
-    Pdf(onWrongClick = {})
 }

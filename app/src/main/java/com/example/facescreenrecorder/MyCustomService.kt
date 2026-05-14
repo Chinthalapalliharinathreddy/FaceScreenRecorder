@@ -24,12 +24,11 @@ class MyCustomService : LifecycleService() {
         
         val channelId = "cam_preview"
         if (Build.VERSION.SDK_INT >= 26) {
-            // Using IMPORTANCE_DEFAULT to avoid rendering issues on some OEM skins (Opus/ColorOS)
             val chan = NotificationChannel(channelId, "Camera Preview", NotificationManager.IMPORTANCE_DEFAULT)
             getSystemService(NotificationManager::class.java).createNotificationChannel(chan)
         }
 
-        // Providing a PendingIntent often prevents SystemUI crashes on custom Android skins
+
         val pendingIntent = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
@@ -58,9 +57,10 @@ class MyCustomService : LifecycleService() {
             wm = getSystemService(WINDOW_SERVICE) as WindowManager
             root = PreviewView(this).apply {
                 implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                scaleType = PreviewView.ScaleType.FIT_CENTER
             }
             val params = WindowManager.LayoutParams(
-                320, 320,
+                320, 420,
                 if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else 2002,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
@@ -88,7 +88,6 @@ class MyCustomService : LifecycleService() {
 
     override fun onDestroy() {
         root?.let { wm.removeView(it) }
-        //warningView?.let{wm.removeView(it)}
         super.onDestroy()
     }
 }

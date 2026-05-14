@@ -26,8 +26,7 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
         super.onCreate(savedInstanceState)
 
         hbRecorder = HBRecorder(this, this)
-        
-        // This setup ensures the video is saved to the PUBLIC Gallery
+
         setupPublicGalleryOutput()
 
         mediaProjectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -76,3 +75,4 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
     override fun HBRecorderOnPause() {}
     override fun HBRecorderOnResume() {}
 }
+

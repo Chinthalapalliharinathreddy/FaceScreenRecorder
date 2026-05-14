@@ -18,12 +18,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.example.facescreenrecorder.MyCustomService
 import com.example.facescreenrecorder.camera.CameraPreview
 import com.hbisoft.hbrecorder.HBRecorder
+import kotlinx.coroutines.delay
 
 @Composable
 fun FaceRecorderScreen(
@@ -56,6 +59,27 @@ fun FaceRecorderScreen(
     var faceStatus by remember { mutableStateOf("Checking Face") }
     var isFaceVisible by remember { mutableStateOf(false) }
     var showVideoPlayer by remember { mutableStateOf(false) }
+    var isPaused by remember { mutableStateOf(false) }
+
+    var recordingSeconds by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(isRecording, isPaused) {
+        if (isRecording) {
+            while (isRecording && !isPaused) {
+                delay(1000)
+                recordingSeconds++
+            }
+        } else {
+            recordingSeconds = 0
+            isPaused = false
+        }
+    }
+
+    val timerText = String.format(
+        "%02d:%02d",
+        recordingSeconds / 60,
+        recordingSeconds % 60
+    )
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -66,6 +90,7 @@ fun FaceRecorderScreen(
     val recorderLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+
         if (result.resultCode != Activity.RESULT_OK || result.data == null) {
             context.stopService(Intent(context, MyCustomService::class.java))
             showVideoPlayer = false
@@ -73,13 +98,16 @@ fun FaceRecorderScreen(
         }
 
         val intent = Intent(context, MyCustomService::class.java)
+
         if (Build.VERSION.SDK_INT >= 26) {
             context.startForegroundService(intent)
         } else {
             context.startService(intent)
         }
+
         hbRecorder.startScreenRecording(result.data, result.resultCode)
         showVideoPlayer = true
+        isPaused = false
     }
 
     LaunchedEffect(Unit) {
@@ -99,7 +127,12 @@ fun FaceRecorderScreen(
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp)
+        ) {
 
             if (!showVideoPlayer) {
                 Row(
@@ -110,14 +143,22 @@ fun FaceRecorderScreen(
                 ) {
                     Column {
                         Text("Face: $faceStatus", color = Color.White)
+
                         Text(
-                            text = if (isRecording) "Status: Recording" else "Status: Not Recording",
-                            color = if (isRecording) Color.Yellow else Color.Gray
+                            text = when {
+                                isPaused -> "Status: Paused"
+                                isRecording -> "Status: Recording"
+                                else -> "Status: Not Recording"
+                            },
+                            color = when {
+                                isPaused -> Color.Cyan
+                                isRecording -> Color.Yellow
+                                else -> Color.Gray
+                            }
                         )
                     }
                 }
             }
-
 
             Box(
                 modifier = Modifier
@@ -125,15 +166,47 @@ fun FaceRecorderScreen(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.TopCenter
             ) {
+
                 when {
+
                     showVideoPlayer -> {
+
                         VideoPlayerWithButtons()
+
+                        if (isRecording) {
+                            Text(
+                                text = timerText,
+                                color = Color.Red,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 8.dp)
+                            )
+                        }
+
+                        if (isRecording && !isFaceVisible) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.Red.copy(alpha = 0.8f))
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 40.dp)
+                                    .padding(12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("⚠️ Face not visible", color = Color.White)
+                            }
+                        }
                     }
+
                     permissionsGranted -> {
+
                         CameraPreview { result ->
                             faceStatus = result
                             isFaceVisible = result == "Face Detected"
                         }
+
                         if (!isFaceVisible) {
                             Box(
                                 modifier = Modifier
@@ -147,13 +220,20 @@ fun FaceRecorderScreen(
                             }
                         }
                     }
+
                     else -> {
+
                         Column(
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text("Permissions Required", color = Color.White)
-                            Button(onClick = { permissionLauncher.launch(runtimePermissions) }) {
+
+                            Button(
+                                onClick = {
+                                    permissionLauncher.launch(runtimePermissions)
+                                }
+                            ) {
                                 Text("Grant Permissions")
                             }
                         }
@@ -161,52 +241,100 @@ fun FaceRecorderScreen(
                 }
             }
 
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Button(
-                    onClick = {
-                        if (isRecording) {
+
+                if (!isRecording) {
+
+                    Button(
+                        onClick = {
+
+                            if (!permissionsGranted) {
+                                permissionLauncher.launch(runtimePermissions)
+                                return@Button
+                            }
+
+                            if (Build.VERSION.SDK_INT >= 23 &&
+                                !Settings.canDrawOverlays(context)
+                            ) {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                                return@Button
+                            }
+
+                            recorderLauncher.launch(
+                                mediaProjectionManager.createScreenCaptureIntent()
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = Color.Black
+                        )
+                    ) {
+                        Text("Start Recording")
+                    }
+
+                } else {
+
+                    if (!isPaused) {
+                        Button(
+                            onClick = {
+                                hbRecorder.pauseScreenRecording()
+                                isPaused = true
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White,
+                                contentColor = Color.Black
+                            )
+                        ) {
+                            Text("Pause")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                hbRecorder.resumeScreenRecording()
+                                isPaused = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White,
+                                contentColor = Color.Black
+                            )
+                        ) {
+                            Text("Resume")
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Button(
+                        onClick = {
                             hbRecorder.stopScreenRecording()
                             showVideoPlayer = false
-                            return@Button
-                        }
-                        if (!permissionsGranted) {
-                            permissionLauncher.launch(runtimePermissions)
-                            return@Button
-                        }
-                        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(context)) {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    Uri.parse("package:${context.packageName}")
-                                )
-                            )
-                            return@Button
-                        }
-                        recorderLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isRecording) Color.DarkGray else Color.White,
-                        contentColor = if (isRecording) Color.White else Color.Black
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 1.dp,
-                        pressedElevation = 5.dp
-                    )
-                ) {
-                    Text(if (isRecording) "Stop Recording" else "Start Recording")
+                            isPaused = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.DarkGray,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("Stop")
+                    }
                 }
             }
         }
 
-
         Button(
-            onClick = { navController.popBackStack() },
+            onClick = {
+                navController.popBackStack()
+            },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(30.dp),
