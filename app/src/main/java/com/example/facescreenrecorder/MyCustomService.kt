@@ -3,21 +3,30 @@ package com.example.facescreenrecorder
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
+ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
+import android.util.Size
 import android.view.Gravity
 import android.view.WindowManager
+import android.widget.TextView
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
 
 class MyCustomService : LifecycleService() {
     private lateinit var wm: WindowManager
     private var root: PreviewView? = null
+    private var warningView: TextView? = null
+    private var isFaceDetected = true
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -74,9 +83,43 @@ class MyCustomService : LifecycleService() {
                 val pre = Preview.Builder().build().also {
                     it.setSurfaceProvider(root!!.surfaceProvider)
                 }
+
+                val imageAnalysis = ImageAnalysis.Builder()
+                    .setTargetResolution(Size(480, 360))
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+
+                val detector = FaceDetection.getClient(
+                    FaceDetectorOptions.Builder()
+                        .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                        .build()
+                )
+
+                imageAnalysis.setAnalyzer(ContextCompat.getMainExecutor(this)) { imageProxy ->
+                    val mediaImage = imageProxy.image
+                    if (mediaImage != null) {
+                        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+                        detector.process(image)
+                            .addOnSuccessListener { faces ->
+                                val currentlyDetected = faces.isNotEmpty()
+                                if (isFaceDetected && !currentlyDetected) {
+                                    showWarning()
+                                    MainActivity.pauseRecording()
+                                } else if (!isFaceDetected && currentlyDetected) {
+                                    hideWarning()
+                                    MainActivity.resumeRecording()
+                                }
+                                isFaceDetected = currentlyDetected
+                            }
+                            .addOnCompleteListener { imageProxy.close() }
+                    } else {
+                        imageProxy.close()
+                    }
+                }
+
                 try { 
                     provider.unbindAll()
-                    provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, pre)
+                    provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, pre, imageAnalysis)
                 }
                 catch (e: Exception) {
                     e.printStackTrace()
@@ -86,7 +129,38 @@ class MyCustomService : LifecycleService() {
         return START_STICKY
     }
 
+    private fun showWarning() {
+        if (warningView == null) {
+            warningView = TextView(this).apply {
+                text = "⚠️ Face Not Visible\nRecording Paused"
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.RED)
+                setPadding(30, 20, 30, 20)
+                gravity = Gravity.CENTER
+                textSize = 18f
+            }
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else 2002,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+            ).apply {
+                gravity = Gravity.CENTER
+            }
+            wm.addView(warningView, params)
+        }
+    }
+
+    private fun hideWarning() {
+        warningView?.let {
+            wm.removeView(it)
+            warningView = null
+        }
+    }
+
     override fun onDestroy() {
+        hideWarning()
         root?.let { wm.removeView(it) }
         super.onDestroy()
     }

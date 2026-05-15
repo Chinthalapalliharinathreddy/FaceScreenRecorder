@@ -16,7 +16,8 @@ import com.example.facescreenrecorder.screens.LoginPage
 fun AppNavigation(
     hbRecorder: HBRecorder,
     mediaProjectionManager: MediaProjectionManager,
-    isRecording: Boolean
+    isRecording: Boolean,
+    isPaused: Boolean
 ) {
     val navController = rememberNavController()
     NavHost(navController, startDestination = "login") {
@@ -27,7 +28,7 @@ fun AppNavigation(
             HomeScreen(navController)
         }
         composable("face_recorder") {
-            FaceRecorderScreen(navController, hbRecorder, mediaProjectionManager, isRecording)
+            FaceRecorderScreen(navController, hbRecorder, mediaProjectionManager, isRecording, isPaused)
         }
         composable("about") {
             AboutScreen(navController)

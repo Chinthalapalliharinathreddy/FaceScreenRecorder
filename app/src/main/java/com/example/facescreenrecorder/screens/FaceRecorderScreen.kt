@@ -33,7 +33,8 @@ fun FaceRecorderScreen(
     navController: NavController,
     hbRecorder: HBRecorder,
     mediaProjectionManager: MediaProjectionManager,
-    isRecording: Boolean
+    isRecording: Boolean,
+    isPaused: Boolean
 ) {
     val context = LocalContext.current
 
@@ -59,7 +60,6 @@ fun FaceRecorderScreen(
     var faceStatus by remember { mutableStateOf("Checking Face") }
     var isFaceVisible by remember { mutableStateOf(false) }
     var showVideoPlayer by remember { mutableStateOf(false) }
-    var isPaused by remember { mutableStateOf(false) }
 
     var recordingSeconds by remember { mutableIntStateOf(0) }
 
@@ -71,7 +71,6 @@ fun FaceRecorderScreen(
             }
         } else {
             recordingSeconds = 0
-            isPaused = false
         }
     }
 
@@ -107,7 +106,6 @@ fun FaceRecorderScreen(
 
         hbRecorder.startScreenRecording(result.data, result.resultCode)
         showVideoPlayer = true
-        isPaused = false
     }
 
     LaunchedEffect(Unit) {
@@ -288,7 +286,6 @@ fun FaceRecorderScreen(
                         Button(
                             onClick = {
                                 hbRecorder.pauseScreenRecording()
-                                isPaused = true
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
@@ -301,7 +298,6 @@ fun FaceRecorderScreen(
                         Button(
                             onClick = {
                                 hbRecorder.resumeScreenRecording()
-                                isPaused = false
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
@@ -318,7 +314,6 @@ fun FaceRecorderScreen(
                         onClick = {
                             hbRecorder.stopScreenRecording()
                             showVideoPlayer = false
-                            isPaused = false
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.DarkGray,

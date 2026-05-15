@@ -21,9 +21,25 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
     lateinit var mediaProjectionManager: MediaProjectionManager
 
     var isRecording by mutableStateOf(false)
+    var isPaused by mutableStateOf(false)
+
+    companion object {
+        private var instance: MainActivity? = null
+        
+        fun pauseRecording() {
+            instance?.hbRecorder?.pauseScreenRecording()
+            instance?.isPaused = true
+        }
+        
+        fun resumeRecording() {
+            instance?.hbRecorder?.resumeScreenRecording()
+            instance?.isPaused = false
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instance = this
 
         hbRecorder = HBRecorder(this, this)
 
@@ -32,7 +48,7 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
         mediaProjectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
 
         setContent {
-            AppNavigation(hbRecorder, mediaProjectionManager, isRecording)
+            AppNavigation(hbRecorder, mediaProjectionManager, isRecording, isPaused)
         }
     }
 
@@ -72,7 +88,16 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
         isRecording = false
     }
 
-    override fun HBRecorderOnPause() {}
-    override fun HBRecorderOnResume() {}
-}
+    override fun HBRecorderOnPause() {
+        isPaused = true
+    }
 
+    override fun HBRecorderOnResume() {
+        isPaused = false
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        instance = null
+    }
+}
