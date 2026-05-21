@@ -3,11 +3,12 @@ package com.example.facescreenrecorder
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
- import android.graphics.Color
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.util.Size
 import android.view.Gravity
+import android.view.Surface
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.camera.core.CameraSelector
@@ -85,7 +86,7 @@ class MyCustomService : LifecycleService() {
                 }
 
                 val imageAnalysis = ImageAnalysis.Builder()
-                    .setTargetResolution(Size(480, 360))
+                    .setTargetRotation(Surface.ROTATION_0)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
 
@@ -102,6 +103,7 @@ class MyCustomService : LifecycleService() {
                         detector.process(image)
                             .addOnSuccessListener { faces ->
                                 val currentlyDetected = faces.isNotEmpty()
+                                MainActivity.isFaceCurrentlyDetected = currentlyDetected
                                 if (isFaceDetected && !currentlyDetected) {
                                     showWarning()
                                     MainActivity.pauseRecording()

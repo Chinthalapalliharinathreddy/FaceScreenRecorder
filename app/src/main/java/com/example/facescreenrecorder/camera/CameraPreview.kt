@@ -1,6 +1,7 @@
 package com.example.facescreenrecorder.camera
 
 import android.util.Size
+import android.view.Surface
 import android.view.ViewGroup
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -8,9 +9,9 @@ import androidx.camera.core.Preview as CameraPreviewX
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
@@ -38,7 +39,7 @@ fun CameraPreview(onFaceDetected: (String) -> Unit) {
                 val selector = CameraSelector.DEFAULT_FRONT_CAMERA
 
                 val imageAnalysis = ImageAnalysis.Builder()
-                    .setTargetResolution(Size(480, 350))
+                    .setTargetRotation(Surface.ROTATION_0)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
 

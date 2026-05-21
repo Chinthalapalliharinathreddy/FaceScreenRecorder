@@ -25,15 +25,32 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
 
     companion object {
         private var instance: MainActivity? = null
+        var isFaceCurrentlyDetected = true
         
         fun pauseRecording() {
-            instance?.hbRecorder?.pauseScreenRecording()
-            instance?.isPaused = true
+            instance?.let {
+                if (it.isRecording && !it.isPaused && it.hbRecorder.isBusyRecording) {
+                    try {
+                        it.hbRecorder.pauseScreenRecording()
+                        it.isPaused = true
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            }
         }
         
         fun resumeRecording() {
-            instance?.hbRecorder?.resumeScreenRecording()
-            instance?.isPaused = false
+            instance?.let {
+                if (it.isRecording && it.isPaused && it.hbRecorder.isBusyRecording) {
+                    try {
+                        it.hbRecorder.resumeScreenRecording()
+                        it.isPaused = false
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            }
         }
     }
 
@@ -77,15 +94,20 @@ class MainActivity : ComponentActivity(), HBRecorderListener {
 
     override fun HBRecorderOnStart() {
         isRecording = true
+        if (!isFaceCurrentlyDetected) {
+            pauseRecording()
+        }
     }
 
     override fun HBRecorderOnComplete() {
         isRecording = false
+        isPaused = false
         setupPublicGalleryOutput()
     }
 
     override fun HBRecorderOnError(errorCode: Int, reason: String?) {
         isRecording = false
+        isPaused = false
     }
 
     override fun HBRecorderOnPause() {

@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "524677643359",
+    "project_id": "facescreenrecorder",
+    "storage_bucket": "facescreenrecorder.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:524677643359:android:187caadadd0f91f3f96fea",
+        "android_client_info": {
+          "package_name": "com.company.facescreenrecorder"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "524677643359-a449io92cfpq8ce8vq316a7b6peuu5ie.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_OXW4Rav5fUWnVYA-wp_dzTROFKdxuXI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "524677643359-a449io92cfpq8ce8vq316a7b6peuu5ie.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:524677643359:android:46a9c395b1d3163ff96fea",
+        "android_client_info": {
+          "package_name": "com.example.facescreenrecorder"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "524677643359-v2c2j2p5hg2irsslm702vfi4hssqhoqi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.facescreenrecorder",
+            "certificate_hash": "726434d72548b05fdb5f4c07b9ffa60c56c7b73d"
+          }
+        },
+        {
+          "client_id": "524677643359-a449io92cfpq8ce8vq316a7b6peuu5ie.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_OXW4Rav5fUWnVYA-wp_dzTROFKdxuXI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "524677643359-a449io92cfpq8ce8vq316a7b6peuu5ie.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

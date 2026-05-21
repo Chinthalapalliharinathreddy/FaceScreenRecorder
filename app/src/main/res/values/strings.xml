@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">FaceScreenRecorder</string>
+    <string name="default_web_client_id" translatable="false">524677643359-a449io92cfpq8ce8vq316a7b6peuu5ie.apps.googleusercontent.com</string>
 </resources>

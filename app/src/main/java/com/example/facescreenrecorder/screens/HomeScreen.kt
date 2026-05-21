@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.automirrored.filled.ScreenShare
 
 
 @Composable
@@ -93,7 +94,8 @@ fun HomeScreen(
             shape=RoundedCornerShape(16.dp),
             colors= ButtonDefaults.buttonColors(
                 containerColor = Color(0xFFFF2D6F)
-            )
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
         ){
             Icon(
                 imageVector = Icons.Default.Videocam,
@@ -173,7 +175,7 @@ fun HomeScreen(
                     FeatureCard(
                         title="Screen Record",
                         subtitle="High Quality",
-                        icon=Icons.Default.ScreenShare,
+                        icon=Icons.AutoMirrored.Filled.ScreenShare,
                         modifier=Modifier.weight(1f)
                     )
 
@@ -208,7 +210,8 @@ fun HomeScreen(
                shape=RoundedCornerShape(14.dp),
                colors= ButtonDefaults.buttonColors(
                    containerColor=Color(0xFF1D2538)
-               )
+               ),
+               elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
            ){
                Text("About App", fontSize = 14.sp)
            }

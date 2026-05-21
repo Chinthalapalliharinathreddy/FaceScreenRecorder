@@ -25,7 +25,7 @@ enum class ScreenState {
 fun VideoPlayerWithButtons(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
-    val videos = listOf(
+    val videos = listOf<Int>(
         R.raw.video1,
         R.raw.video2,
         R.raw.video3
@@ -83,7 +83,8 @@ fun VideoPlayerWithButtons(modifier: Modifier = Modifier) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
                             contentColor = Color.Black
-                        )
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                     ) {
                         Text("Previous")
                     }
@@ -103,7 +104,8 @@ fun VideoPlayerWithButtons(modifier: Modifier = Modifier) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
                             contentColor = Color.Black
-                        )
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                     ) {
                         Text("Next")
                     }

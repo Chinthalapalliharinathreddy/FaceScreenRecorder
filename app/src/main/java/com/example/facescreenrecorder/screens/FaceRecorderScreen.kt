@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import com.example.facescreenrecorder.MainActivity
 import com.example.facescreenrecorder.MyCustomService
 import com.example.facescreenrecorder.camera.CameraPreview
 import com.hbisoft.hbrecorder.HBRecorder
@@ -230,7 +231,8 @@ fun FaceRecorderScreen(
                             Button(
                                 onClick = {
                                     permissionLauncher.launch(runtimePermissions)
-                                }
+                                },
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                             ) {
                                 Text("Grant Permissions")
                             }
@@ -275,7 +277,8 @@ fun FaceRecorderScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White,
                             contentColor = Color.Black
-                        )
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                     ) {
                         Text("Start Recording")
                     }
@@ -285,24 +288,26 @@ fun FaceRecorderScreen(
                     if (!isPaused) {
                         Button(
                             onClick = {
-                                hbRecorder.pauseScreenRecording()
+                                MainActivity.pauseRecording()
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
                                 contentColor = Color.Black
-                            )
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                         ) {
                             Text("Pause")
                         }
                     } else {
                         Button(
                             onClick = {
-                                hbRecorder.resumeScreenRecording()
+                                MainActivity.resumeRecording()
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
                                 contentColor = Color.Black
-                            )
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                         ) {
                             Text("Resume")
                         }
@@ -318,7 +323,8 @@ fun FaceRecorderScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.DarkGray,
                             contentColor = Color.White
-                        )
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                     ) {
                         Text("Stop")
                     }
